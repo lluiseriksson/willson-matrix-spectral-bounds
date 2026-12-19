@@ -1,7 +1,7 @@
 /-
   WillsonBounds.lean
   Pure-Init Lean 4.36.0 formalization accompanying:
-  "Exact Quotient Reduction, Spectral Degree Bounds, and Sharp Extremal
+  "Exact Quotient Reduction, Spectral Degree Bounds, and Sharp Lower-Bound
    Classification for Willson Transfer Matrices over F_p[x]"
   by Lluis Eriksson (2026).
 
