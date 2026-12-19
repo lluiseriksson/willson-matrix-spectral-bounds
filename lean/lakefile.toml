@@ -1,0 +1,8 @@
+name = "willson_bounds"
+defaultTargets = ["WillsonBounds"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "WillsonBounds"

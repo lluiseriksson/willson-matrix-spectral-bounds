@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Ft}{\mathbb{F}_2}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\norm}{\operatorname{norm}}
+
+\title{Exact Quotient Reduction, Spectral Degree Bounds, and Sharp Lower-Bound Classification for Willson Transfer Matrices over $\Fp[x]$}
+\author{Lluis Eriksson}
+\date{December 19, 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $p$ be a prime and let $f(x) \in \Fp[x]$ be a polynomial of degree $d \ge 1$ with $f(0) \neq 0$. Let $r_{f,p}(n) = \sum_{i=0}^{n-1} \wt(f(x)^i)$ denote the cumulative count of nonzero coefficients of the first $n$ powers of $f$ reduced modulo $p$, and let $\lambda_p(f) = \lim_{k \to \infty} r_{f,p}(p^k)^{1/k}$ be the growth rate and Perron-Frobenius eigenvalue of the accessible block of the Willson transfer matrix $B_p(f)$ on $X_{p,d} = (\Fp[x]/(x^d)) \setminus \{0\}$ (of size $p^d - 1$). In 2013, Garbe (\texttt{arXiv:1304.4635v1}) conjectured that for $p = 2$ the algebraic degree of $\lambda_2(f)$ over $\Q$ is at most $2^{d-1}$ (Conjecture~3.12), and in the first part of Conjecture~3.7 that $\lambda_2(f) \ge 3$ with equality only for polynomials similar to $1 + x$.
+
+We prove both statements analytically for all degrees. First, we establish a universal shift-and-scale lumping reduction for every prime $p$ and every $d \ge 1$: the fiber-constant subspace $U$ induced by $g(x) \mapsto c x^s g(x)$ ($c \in \Fp^*$, $s \in \N$) is $B_p(f)$-invariant of dimension $p^{d-1}$, contains the Hamming-weight vector $v_g = \wt(g)$, preserves $r_{f,p}(p^k)$ exactly for all $k \in \N$, and induces a quotient matrix $\widetilde{B}_p(f) \in M_{p^{d-1}}(\Z_{\ge 0})$ (with irreducible accessible block $\widetilde{A}$ of size $|X_1(f)| \le p^{d-1}$) having the same spectral radius $\lambda_p(f)$. Consequently, $\deg_{\Q}(\lambda_p(f)) \le |X_1(f)| \le p^{d-1}$ for every prime $p$ and every $d \ge 1$, resolving Garbe's Conjecture~3.12 unconditionally (and extending to $f(0) = 0$ by shifting out $x$); equality is attained at $p = 2$ for $d = 1, 2, 3$ (with minimal polynomials of degrees $1, 2, 4$). Second, for $p = 2$ we prove analytically that every non-constant $f \in \Ft[x]$ with $f(0) = 1$ satisfies $3 \le \lambda_2(f) \le 4$, and via a self-contained Hereditary Lemma we prove directly that $\lambda_2(f) = 3$ if and only if $f(x) = (1 + x^{2^a c})^{2k+1}$ for some $a, k \in \N$ and odd $c \ge 1$ (every such polynomial is similar to $1 + x$ under Garbe's Theorem~3.6). We also prove $\lambda_p(f) \le p^2$ and $\lambda_p(1+x) = p(p+1)/2$ for every prime $p$.
+
+The main theorems are proved purely analytically for all primes $p$ and degrees $d \ge 1$. Companion software strictly separates finite checks from proof: an exact zero-float script (\texttt{verify\_zero\_float.py}, AST counts $(0,0,0)$) checks $164$ shift-scale commutation instances, $170$ exact $r_{f,p}(p^k)$ identities, the row-sum-$3$ classification census across all $240$ non-square polynomials over $\Ft$ with $f(0)=1$ and $1 \le d \le 8$, the Hereditary Lemma for $c \in \{1, 3\}$ and all $g \in \Ft[x]$ with $g(0)=1$ and $\deg(g) \le 11$, and exact characteristic-polynomial factorizations; a $60$-digit \texttt{mpmath} script (\texttt{hp\_check.py}) provides high-precision numerical cross-checks (it does not prove exactness); a \texttt{pytest -W error} suite passes $8$ independent checks; and a pure-\texttt{Init} Lean~4.36.0 module (\texttt{WillsonBounds.lean}) verifies $34$ supporting algebraic, bitmask, and witness declarations (not the full Perron-Frobenius or spectral theorems) with axioms contained in $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. The second part of Garbe's Conjecture~3.7 ($\lambda_2(f) > 3 \Rightarrow \lambda_2(f) \ge 1+\sqrt{5}$ with equality only for polynomials similar to $1+x+x^2$ across all $d$), Question~3.8 (whether $\lambda_2(f) = \lambda_2(g)$ implies similarity), and Conjecture~3.10 ($\lim_{k\to\infty} \Lambda_k = 4$) are not resolved here.
+\end{abstract}
+
+\section{Introduction}
+Throughout this paper, $\N = \{0, 1, 2, \dots\}$, $p$ is a prime number, and we adopt the convention $\deg(0) = -\infty$. Given a nonzero polynomial $f(x) \in \Fp[x]$ of degree $d = \deg(f) \ge 1$, let $q_{f,p}(i) = \wt(f(x)^i)$ denote the number of nonzero coefficients of $f(x)^i$ in $\Fp[x]$, and define the cumulative nonzero-coefficient count
+\[
+  r_{f,p}(n) = \sum_{i=0}^{n-1} q_{f,p}(i), \qquad n \ge 1.
+\]
+The asymptotic growth of $r_{f,p}(p^k)$ governs the box-counting dimension $\log_p(\lambda_p(f))$ of the associated linear cellular automaton fractal. Following Willson~\cite{Willson1984} and Amdeberhan-Stanley~\cite{AmdeberhanStanley2008}, $r_{f,p}(p^k)$ is computed by iterating a nonnegative integer transfer matrix $B_p(f)$ indexed by the set $X_{p,d} = (\Fp[x]/(x^d)) \setminus \{0\}$ of size $p^d - 1$.
+
+In his 2013 preprint~\cite{Garbe2013}, Garbe studied the Perron-Frobenius eigenvalue $\lambda(f) = \lambda_2(f)$ of the accessible block of $B_2(f)$ starting from $1$ for polynomials over $\Ft$, introduced the similarity equivalence relation generated by $f(cx)$ and $cf(x)$ ($c \in \Fp^*$), $x^s f(x)$ ($s > 0$), monomial substitutions $f(x^c)$ ($c > 1$), reciprocal reversal $x^{\deg(f)} f(x^{-1})$, and polynomial powers $f(x)^c$ ($c > 1$) (\cite[Theorem~3.6]{Garbe2013}), and formulated the following conjectures based on computations for $\deg(f) \le 9$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Minimal-polynomial degree conjecture} (\cite[Conjecture~3.12]{Garbe2013}): for $p = 2$, the degree of the minimal polynomial of $\lambda_2(f)$ over $\Q$ satisfies $\deg_{\Q}(\lambda_2(f)) \le 2^{\deg(f)-1}$.
+  \item \emph{Lower-bound and rigidity conjecture} (\cite[Conjecture~3.7]{Garbe2013}): for $p = 2$, $\lambda_2(f) \ge 3$, with $\lambda_2(f) = 3$ only for polynomials similar to $1 + x$; moreover, if $\lambda_2(f) > 3$, then $\lambda_2(f) \ge 1 + \sqrt{5}$ with equality only for polynomials similar to $1 + x + x^2$.
+  \item \emph{Limiting maximum conjecture} (\cite[Conj.~3.10]{Garbe2013}): $\lim_{k\to\infty} \Lambda_k = 4$, where $\Lambda_k = \max_{\deg f \le k} \lambda_2(f)$ (and analogously $\lim_{k\to\infty} \Lambda_{k,p} = p^2$ for $p > 2$, where $\Lambda_{k,p} = \max\{\lambda_p(f) : f \in \Fp[x],\, 1 \le \deg(f) \le k\}$; \cite[Remark~3.11]{Garbe2013}).
+\end{enumerate}
+
+The main contribution of this paper is an unconditional analytical resolution of Conjecture~3.12 for every prime $p$ and every degree $d \ge 1$, together with an unconditional analytical proof of the first part of Conjecture~3.7 (namely $3 \le \lambda_2(f) \le 4$ and the exact equality characterization $\lambda_2(f) = 3 \iff f(x) = (1 + x^{2^a c})^{2k+1}$). Note that for fixed degree $\deg(f) \le 2^k$, Garbe's Theorem~3.9 already establishes the sharper upper bound $\lambda_2(f) \le 4(1 - 2^{-(k+2)})^{1/(k+1)} < 4$; our elementary bound $\lambda_2(f) \le 4$ is weaker for fixed $k$. The second part of Conjecture~3.7 (the gap to $1 + \sqrt{5}$ for general $d$), Question~3.8, and Conjecture~3.10 are not resolved here. Because replacing $f(x)$ by $c x^s f(x)$ ($c \in \Fp^*$, $s \in \N$) leaves $q_{f,p}(i)$ unchanged, we normalize $f(0) \neq 0$ and $\deg(f) = d \ge 1$ (constant nonzero polynomials and monomials $c x^s$ satisfy $r_{f,p}(p^k) = p^k$, so $\lambda_p(f) = p$, which has degree $1$).
+
+\paragraph{Organization.}
+Section~\ref{sec:defs} defines the decimation maps, the transfer matrix $B_p(f)$, and the normalization operator $\norm_p$. Section~\ref{sec:quotient} proves Theorem~\ref{thm:quotient} (exact $p^{d-1}$ quotient reduction and spectral radius equality) and Theorem~\ref{thm:degree} (unconditional resolution of Conjecture~3.12 for all $p$ and $d$). Section~\ref{sec:min} proves Theorem~\ref{thm:min3} ($3 \le \lambda_2(f) \le 4$ and the exact classification of $\lambda_2(f) = 3$ via the Hereditary Lemma) together with Corollary~\ref{cor:pbounds}. Section~\ref{sec:examples} presents exact matrices, sharpness witnesses, and computational summaries. Appendix~\ref{app:verify} separates analytical proofs, finite exact verification, high-precision numerical cross-checks, and the $34$ pure-\texttt{Init} Lean~4.36.0 declarations.
+
+\section{Decimation Maps and the Willson Transfer Matrix}\label{sec:defs}
+
+\begin{definition}[Decimation and normalization]
+Let $p$ be a prime. For any polynomial $u(x) = \sum_{j \ge 0} c_j x^j \in \Fp[x]$ and any residue $r \in \{0, 1, \dots, p-1\}$, define the $r$-th $p$-decimation polynomial by
+\[
+  \Pi_r(u)(x) = \sum_{m \ge 0} c_{pm+r} x^m \in \Fp[x],
+\]
+so that $u(x) = \sum_{r=0}^{p-1} x^r \Pi_r(u)(x^p)$. For $u \neq 0$, write $u(x) = c x^s h(x)$ uniquely with $c \in \Fp^*$, $s \in \N$, and $h(0) = 1$; define the normalization $\norm_p(u) = h(x)$, and set $\norm_p(0) = 0$.
+\end{definition}
+
+For $d \ge 1$, identify $X_{p,d} = (\Fp[x]/(x^d)) \setminus \{0\}$ with the set of ordinary nonzero polynomials in $\Fp[x]$ of degree strictly less than $d$, so $|X_{p,d}| = p^d - 1$. All products $g f^b$ and shifts $x w$ below are computed in the polynomial ring $\Fp[x]$ (not modulo $x^d$). Let
+\[
+  S_{p,d} = \{ g \in \Fp[x] : \deg(g) < d \text{ and } g(0) = 1 \}.
+\]
+Clearly $|S_{p,d}| = p^{d-1}$, and $\norm_p$ maps $X_{p,d}$ surjectively onto $S_{p,d}$.
+
+\begin{lemma}[Degree closure of decimation]\label{lem:deg}
+Let $p$ be a prime, $d \ge 1$, and $f \in \Fp[x]$ with $\deg(f) = d$. For every $g \in X_{p,d}$ and every $b, r \in \{0, \dots, p-1\}$, we have $\deg(\Pi_r(g f^b)) \le d - 1$. Moreover, if $d \ge 2$, $h \in \Fp[x]$ satisfies $\deg(h) \le d - 2$, and $u = h f^b$, then $\deg(\Pi_{p-1}(u)) \le d - 2$.
+\end{lemma}
+
+\begin{proof}
+Since $\deg(g) \le d - 1$ and $\deg(f^b) = bd \le (p-1)d$, we have $\deg(g f^b) \le (d - 1) + (p - 1)d = pd - 1$. Any nonzero term $c_{pm+r} x^{pm+r}$ of $g f^b$ satisfies $pm + r \le pd - 1$, hence $pm \le pd - 1 - r \le pd - 1$, so
+\[
+  m \le \left\lfloor \frac{(d-1) + (p-1)d}{p} \right\rfloor = \left\lfloor \frac{p(d-1) + (p-1)}{p} \right\rfloor = d - 1.
+\]
+When $d \ge 2$ and $\deg(h) \le d - 2$, we have $\deg(u) \le (d - 2) + (p - 1)d = pd - 2$. Any nonzero term $c_{pm + (p-1)} x^{pm + (p-1)}$ of $u$ satisfies $pm \le (d - 2) + (p - 1)d - (p - 1) = p(d - 2) + (p - 1)$, whence $m \le d - 2$. (With $\deg(0) = -\infty$, the inequalities also hold trivially when the decimated polynomial vanishes.)
+\end{proof}
+
+\begin{definition}[Willson transfer matrix]
+Let $f \in \Fp[x]$ have $\deg(f) = d \ge 1$ and $f(0) \neq 0$. The \emph{Willson transfer matrix} $B_p(f) \in M_{p^d - 1}(\Z_{\ge 0})$ is indexed by $X_{p,d}$ with entries
+\[
+  B_p(f)_{g, h} = \#\bigl\{ (b, r) \in \{0, \dots, p-1\}^2 : \Pi_r(g f^b) = h \bigr\}
+\]
+for $g, h \in X_{p,d}$. (Outputs equal to $0$ are discarded.) Let $X_1^{\mathrm{full}}(f) \subseteq X_{p,d}$ denote the set of states reachable from $1 \in X_{p,d}$ via directed edges of $B_p(f)$.
+\end{definition}
+
+Because the residue classes $pm + r$ partition $\N$, $\wt(u) = \sum_{r=0}^{p-1} \wt(\Pi_r(u))$, and $(f(x))^{pm} = f(x^p)^m$ in $\Fp[x]$ by the Frobenius endomorphism, we have $\Pi_r(g f^b f(x^p)^m) = \Pi_r(g f^b) f(x)^m$ for all $m \in \N$. Therefore the generalized counts $r_{f,p}(g; n) = \sum_{i=0}^{n-1} \wt(g f^i)$ satisfy, for every $g \in X_{p,d}$ and every $k \in \N$,
+\begin{align}
+  r_{f,p}(g; p^{k+1})
+  &= \sum_{b=0}^{p-1} \sum_{m=0}^{p^k - 1} \wt\bigl((g f^b) f(x^p)^m\bigr)
+   = \sum_{b=0}^{p-1} \sum_{r=0}^{p-1} \sum_{m=0}^{p^k - 1} \wt\bigl(\Pi_r(g f^b) f^m\bigr) \notag \\
+  &= \sum_{h \in X_{p,d}} B_p(f)_{g, h}\, r_{f,p}(h; p^k), \label{eq:rec}
+\end{align}
+with initial vector $v \in \Z_{>0}^{X_{p,d}}$ given by $v_g = r_{f,p}(g; 1) = \wt(g)$. By induction on $k$,
+\[
+  r_{f,p}(p^k) = r_{f,p}(1; p^k) = \bigl(B_p(f)^k v\bigr)_1
+  = \bigl((B_p(f)|_{X_1^{\mathrm{full}}(f)})^k v|_{X_1^{\mathrm{full}}(f)}\bigr)_1 \qquad \forall k \in \N.
+\]
+
+\section{Universal \texorpdfstring{$p^{d-1}$}{p\^(d-1)} Quotient Reduction and Degree Bound}\label{sec:quotient}
+
+\begin{lemma}[Shift-and-scale multiset commutation]\label{lem:comm}
+Let $p$ be a prime, $d \ge 1$, and $f \in \Fp[x]$ with $\deg(f) = d$. For any $g \in X_{p,d}$ and any $b \in \{0, \dots, p-1\}$, the multisets (including any occurrences of $0$)
+\[
+  \bigl\{\!\!\bigl\{ \norm_p(\Pi_r(g f^b)) : 0 \le r < p \bigr\}\!\!\bigr\}
+  \quad\text{and}\quad
+  \bigl\{\!\!\bigl\{ \norm_p(\Pi_r(\norm_p(g) f^b)) : 0 \le r < p \bigr\}\!\!\bigr\}
+\]
+are equal, and every element lies in $S_{p,d} \cup \{0\}$.
+\end{lemma}
+
+\begin{proof}
+Write $g = c x^s h$ with $c \in \Fp^*$, $s \in \N$, and $h = \norm_p(g) \in S_{p,d}$. For any polynomial $w \in \Fp[x]$, linearity of $\Pi_r$ gives $\Pi_r(c w) = c \Pi_r(w)$, so $\norm_p(\Pi_r(c w)) = \norm_p(\Pi_r(w))$. For the monomial shift, let $w(x) = \sum_{j \ge 0} a_j x^j$; then $x w(x) = \sum_{j \ge 0} a_j x^{j+1}$. Inspecting indices modulo $p$ gives
+\[
+  \Pi_0(x w) = x \Pi_{p-1}(w)
+  \quad\text{and}\quad
+  \Pi_r(x w) = \Pi_{r-1}(w) \quad (1 \le r \le p-1).
+\]
+If $s \ge 1$, then $d \ge 2$ and each intermediate polynomial $x^j h$ ($0 \le j \le s - 1$) satisfies $\deg(x^j h) \le d - 2$; hence the second clause of Lemma~\ref{lem:deg} ensures $\deg(\Pi_{p-1}(x^j h f^b)) \le d - 2$, so $\deg(\Pi_0(x^{j+1} h f^b)) = \deg(x \Pi_{p-1}(x^j h f^b)) \le d - 1$ as well. Since $\norm_p(x \Pi_{p-1}(w)) = \norm_p(\Pi_{p-1}(w))$ (including when $\Pi_{p-1}(w) = 0$), shifting $w$ to $xw$ cyclically permutes the $p$-tuple $(\norm_p(\Pi_r(w)))_{r=0}^{p-1}$ and preserves its underlying multiset. Applying this $s$ times to $w = h f^b$ proves the claim.
+\end{proof}
+
+Define the \emph{reduced transfer matrix} $\widetilde{B}_p(f) \in M_{p^{d-1}}(\Z_{\ge 0})$ indexed by $S_{p,d}$ with entries
+\[
+  \widetilde{B}_p(f)_{g, h} = \#\bigl\{ (b, r) \in \{0, \dots, p-1\}^2 : \norm_p(\Pi_r(g f^b)) = h \bigr\}
+\]
+for $g, h \in S_{p,d}$. By Lemma~\ref{lem:deg}, $\widetilde{B}_p(f)$ is well-defined because $\deg(\norm_p(\Pi_r(g f^b))) \le \deg(\Pi_r(g f^b)) \le d - 1$. Let $X_1(f) \subseteq S_{p,d}$ be the set of states reachable from $1 \in S_{p,d}$ in $\widetilde{B}_p(f)$. By Lemma~\ref{lem:comm}, if $g \in X_{p,d}$ transitions to $u \neq 0$ in $B_p(f)$, then $\norm_p(g)$ transitions to $\norm_p(u)$ in $\widetilde{B}_p(f)$; conversely, if $h \in S_{p,d}$ transitions to $h'$ in $\widetilde{B}_p(f)$, then every $g \in \norm_p^{-1}(h)$ transitions to some $u \in \norm_p^{-1}(h')$ in $B_p(f)$. By induction on path length, $X_1(f) = \norm_p(X_1^{\mathrm{full}}(f))$.
+
+\begin{lemma}[Irreducibility of the accessible block]\label{lem:irred}
+Let $p$ be a prime, $d \ge 1$, and $f \in \Fp[x]$ with $\deg(f) = d$ and $f(0) \neq 0$. From every $g \in S_{p,d}$ there is a directed path in $\widetilde{B}_p(f)$ to $1$. Consequently, $X_1(f)$ is the unique closed strongly connected component of $\widetilde{B}_p(f)$, and the restricted matrix $\widetilde{A} = \widetilde{B}_p(f)|_{X_1(f)}$ is irreducible and nonnegative.
+\end{lemma}
+
+\begin{proof}
+Consider the map $g \mapsto \norm_p(\Pi_0(g))$ corresponding to $b = 0, r = 0$. If $g \in S_{p,d}$, then $g(0) = 1$, so $\Pi_0(g)(0) = 1$ (in particular $\Pi_0(g) \neq 0$ and $\norm_p(\Pi_0(g)) = \Pi_0(g) \in S_{p,d}$). If $\deg(g) \ge 1$, then $\deg(\Pi_0(g)) \le \lfloor \deg(g)/p \rfloor < \deg(g)$. By induction on $\deg(g)$, repeated application of $\Pi_0$ reaches the unique degree-$0$ element $1 \in S_{p,d}$ in $0$ steps when $\deg(g) = 0$ and in at most $\lfloor \log_p \deg(g) \rfloor + 1$ steps when $\deg(g) \ge 1$.
+
+Because $X_1(f)$ is closed under all transitions of $\widetilde{B}_p(f)$ and every $u, v \in X_1(f)$ satisfy $u \leadsto 1 \leadsto v$, $X_1(f)$ is strongly connected and closed. Any nonempty closed subset $C \subseteq S_{p,d}$ contains $1$ (by the path property) and hence contains $X_1(f)$. Thus $X_1(f)$ is the unique closed strongly connected component, and $\widetilde{A} = \widetilde{B}_p(f)|_{X_1(f)}$ is irreducible.
+\end{proof}
+
+\begin{theorem}[Universal $p^{d-1}$ quotient reduction]\label{thm:quotient}
+Let $p$ be a prime, $d \ge 1$, and $f \in \Fp[x]$ with $\deg(f) = d$ and $f(0) \neq 0$. Let $\widetilde{v} \in \Z_{>0}^{S_{p,d}}$ be given by $\widetilde{v}_g = \wt(g)$, and let $\widetilde{A} = \widetilde{B}_p(f)|_{X_1(f)}$ and $A = B_p(f)|_{X_1^{\mathrm{full}}(f)}$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The subspace $U = \{w \in \Q^{X_{p,d}} : w_g = w_{\norm_p(g)} \text{ for all } g \in X_{p,d}\}$ has dimension $p^{d-1}$ and is $B_p(f)$-invariant, with matrix representation $\widetilde{B}_p(f)$ in the fiber-indicator basis. Likewise $U_1 = \{w \in \Q^{X_1^{\mathrm{full}}(f)} : w_g = w_{\norm_p(g)}\}$ has dimension $|X_1(f)| \le p^{d-1}$ and is $A$-invariant with matrix representation $\widetilde{A}$.
+  \item For every $k \in \N$,
+  \[
+    r_{f,p}(p^k) = \bigl(\widetilde{B}_p(f)^k \widetilde{v}\bigr)_1 = \bigl(\widetilde{A}^k \widetilde{v}|_{X_1(f)}\bigr)_1.
+  \]
+  \item The spectral radii all coincide: $\rho(B_p(f)) = \rho(\widetilde{B}_p(f)) = \rho(A) = \rho(\widetilde{A})$.
+  \item Defining $\lambda_p(f) = \rho(\widetilde{A})$, we have $\lambda_p(f) = \lim_{k\to\infty} r_{f,p}(p^k)^{1/k}$, $\rho(A) = \lambda_p(f)$, $\lambda_p(f)$ is the unique Perron-Frobenius eigenvalue of the irreducible matrix $\widetilde{A}$, and $\lambda_p(f)$ is an eigenvalue of $A$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), the fibers $\norm_p^{-1}(h)$ ($h \in S_{p,d}$) partition $X_{p,d}$ into $p^{d-1}$ nonempty classes, so $\dim U = p^{d-1}$. For $w \in U$ and $g \in X_{p,d}$, set $w_0 = 0$ and write $\widetilde{w}_h = w_h$ for $h \in S_{p,d}$. Lemma~\ref{lem:comm} yields
+\begin{align*}
+  (B_p(f) w)_g
+  &= \sum_{b=0}^{p-1} \sum_{r=0}^{p-1} w_{\Pi_r(g f^b)}
+   = \sum_{b=0}^{p-1} \sum_{r=0}^{p-1} w_{\norm_p(\Pi_r(g f^b))} \\
+  &= \sum_{b=0}^{p-1} \sum_{r=0}^{p-1} w_{\norm_p(\Pi_r(\norm_p(g) f^b))}
+   = \sum_{h \in S_{p,d}} \widetilde{B}_p(f)_{\norm_p(g), h}\, \widetilde{w}_h.
+\end{align*}
+This depends only on $\norm_p(g)$, so $B_p(f) w \in U$ and $B_p(f)|_U$ is represented by $\widetilde{B}_p(f)$ in the basis of indicator vectors $\mathbf{1}_{\norm_p^{-1}(h)}$ ($h \in S_{p,d}$). Since $X_1^{\mathrm{full}}(f)$ is closed under $B_p(f)$ and $X_1(f) = \norm_p(X_1^{\mathrm{full}}(f))$, the fibers $X_1^{\mathrm{full}}(f) \cap \norm_p^{-1}(h)$ ($h \in X_1(f)$) are nonempty and partition $X_1^{\mathrm{full}}(f)$, and the identical calculation proves (a) for $U_1$ and $\widetilde{A}$.
+
+For (b), observe that $\wt(c x^s h) = \wt(h)$ for all $c \in \Fp^*$ and $s \in \N$, so $v \in U$ and restricts to $\widetilde{v}$ on $S_{p,d}$ (and $v|_{X_1^{\mathrm{full}}(f)} \in U_1$). Thus~\eqref{eq:rec} and (a) yield $r_{f,p}(p^k) = (B_p(f)^k v)_1 = (\widetilde{B}_p(f)^k \widetilde{v})_1 = (\widetilde{A}^k \widetilde{v}|_{X_1(f)})_1$ by closure of $X_1(f)$.
+
+For (c), because $\widetilde{B}_p(f)$ represents the restriction of $B_p(f)$ to the invariant subspace $U$, every eigenvalue of $\widetilde{B}_p(f)$ is an eigenvalue of $B_p(f)$, giving $\rho(\widetilde{B}_p(f)) \le \rho(B_p(f))$. Conversely, $v_h = \wt(h) \ge 1$ for all $h \in X_{p,d}$ and $B_p(f)$ is entrywise nonnegative, so for every $k \in \N$ and every $g \in X_{p,d}$,
+\[
+  \bigl(B_p(f)^k \mathbf{1}\bigr)_g \le \bigl(B_p(f)^k v\bigr)_g = \bigl(\widetilde{B}_p(f)^k \widetilde{v}\bigr)_{\norm_p(g)} \le \bigl\|\widetilde{B}_p(f)^k\bigr\|_\infty \|\widetilde{v}\|_\infty.
+\]
+Hence $\|B_p(f)^k\|_\infty \le \|\widetilde{B}_p(f)^k\|_\infty \|\widetilde{v}\|_\infty$. Taking $k$-th roots and letting $k \to \infty$, Gelfand's spectral radius formula yields $\rho(B_p(f)) \le \rho(\widetilde{B}_p(f))$. The identical argument on $X_1^{\mathrm{full}}(f)$ proves $\rho(A) = \rho(\widetilde{A})$. Moreover, $\rho(A) \le \rho(B_p(f))$ because $A$ is a principal submatrix of $B_p(f)$ on a closed set. Conversely, for every $g \in X_{p,d}$ and every $i \in \N$, submultiplicativity of Hamming weight gives $\wt(g f^i) \le \wt(g)\,\wt(f^i) \le d\,\wt(f^i)$, so summing over $0 \le i < p^k$ yields $(B_p(f)^k \mathbf{1})_g \le (B_p(f)^k v)_g = r_{f,p}(g; p^k) \le d\, r_{f,p}(p^k) = d\,(A^k v|_{X_1^{\mathrm{full}}(f)})_1 \le d\,\|A^k\|_\infty \|v\|_\infty$. Taking $k$-th roots and letting $k \to \infty$ gives $\rho(B_p(f)) \le \rho(A)$. Hence $\rho(B_p(f)) = \rho(\widetilde{B}_p(f)) = \rho(A) = \rho(\widetilde{A})$.
+
+For (d), Lemma~\ref{lem:irred} states that $\widetilde{A}$ is irreducible and nonnegative. By the Perron-Frobenius theorem, $\lambda = \rho(\widetilde{A}) > 0$ is a simple eigenvalue of $\widetilde{A}$ with a strictly positive right eigenvector $w_R > 0$. Every row sum of $\widetilde{A}$ is at least $1$ (since $\Pi_0(g) \neq 0$ for all $g \in S_{p,d}$), so $\lambda \ge 1$. Since $1 \le \widetilde{v}_g \le d$ for all $g \in X_1(f)$, there exist constants $0 < c_1 \le c_2$ such that $c_1 w_R \le \widetilde{v}|_{X_1(f)} \le c_2 w_R$. Multiplying by the nonnegative row $e_1^T \widetilde{A}^k$ yields
+\[
+  c_1 (w_R)_1 \lambda^k \le \bigl(\widetilde{A}^k \widetilde{v}|_{X_1(f)}\bigr)_1 = r_{f,p}(p^k) \le c_2 (w_R)_1 \lambda^k,
+\]
+and taking $k$-th roots as $k \to \infty$ gives $\lim_{k\to\infty} r_{f,p}(p^k)^{1/k} = \lambda$. Finally, $\rho(A) = \rho(\widetilde{A}) = \lambda$ by (c), and $\lambda$ is an eigenvalue of $A$ because it is an eigenvalue of $A|_{U_1} = \widetilde{A}$. In particular, since Garbe's transfer matrix~\cite{Garbe2013} computes the same cumulative sequence $r_{f,p}(p^k)$ and grows as $\Theta(\lambda_{\mathrm{Garbe}}^k)$ on its irreducible accessible block, we have $\lambda_{\mathrm{Garbe}}(f) = \lim_{k\to\infty} r_{f,p}(p^k)^{1/k} = \lambda_p(f)$.
+\end{proof}
+
+\begin{theorem}[Unconditional spectral degree bound]\label{thm:degree}
+Let $p$ be a prime and let $f \in \Fp[x]$ have degree $d \ge 1$ with $f(0) \neq 0$. Then the minimal polynomial of $\lambda_p(f)$ over $\Q$ divides $\det(t I_{|X_1(f)|} - \widetilde{A}) \in \Z[t]$ (and also $\det(t I_{p^{d-1}} - \widetilde{B}_p(f)) \in \Z[t]$), and therefore
+\[
+  \deg_{\Q}\bigl(\lambda_p(f)\bigr) \le |X_1(f)| \le p^{d-1}.
+\]
+In particular, for $p = 2$, Garbe's Conjecture~3.12~\cite{Garbe2013} holds unconditionally for every $f \in \Ft[x]$ of degree $d \ge 1$ with $f(0) \neq 0$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:quotient}(d), $\lambda_p(f)$ is an eigenvalue of the integer matrix $\widetilde{A} \in M_{|X_1(f)|}(\Z)$, so it is a root of the monic integer polynomial $\chi_{\widetilde{A}}(t) = \det(t I_{|X_1(f)|} - \widetilde{A})$ of degree $|X_1(f)|$. Because $X_1(f) \subseteq S_{p,d}$ and $|S_{p,d}| = p^{d-1}$, we obtain $\deg_{\Q}(\lambda_p(f)) \le |X_1(f)| \le p^{d-1}$. Since $X_1(f)$ is closed under $\widetilde{B}_p(f)$, reordering $S_{p,d}$ puts $\widetilde{B}_p(f)$ in block upper-triangular form with diagonal block $\widetilde{A}$, so $\chi_{\widetilde{A}}(t)$ divides $\det(t I_{p^{d-1}} - \widetilde{B}_p(f))$.
+\end{proof}
+
+\begin{remark}
+The bound also covers $f(0) = 0$: writing $f(x) = x^s f_1(x)$ with $f_1(0) \neq 0$ leaves $\wt(f(x)^i) = \wt(f_1(x)^i)$ unchanged for all $i \in \N$. If $\deg(f_1) \ge 1$, then $\deg_{\Q}(\lambda_p(f)) \le p^{\deg(f_1)-1} \le p^{\deg(f)-1}$; if $\deg(f_1) = 0$, then $r_{f,p}(p^k) = p^k$ and $\lambda_p(f) = p$, which still has degree $1 \le p^{\deg(f)-1}$.
+\end{remark}
+
+\section{Sharp Lower Bound and Exact Classification of \texorpdfstring{$\lambda_2(f) = 3$}{lambda\_2(f) = 3}}\label{sec:min}
+
+We now specialize to $p = 2$. Every non-constant $f \in \Ft[x]$ with $f(0) = 1$ can be written uniquely as $f(x) = h(x^{2^a})$ with $a \in \N$ and $h \in \Ft[x]$ such that $h(0) = 1$, $\deg(h) \ge 1$, and $h$ is not a square in $\Ft[x]$ (i.e., $\Pi_1(h) \neq 0$). Since $\wt(h(x^{2^a})^i) = \wt(h(x)^i)$ for all $i \in \N$, Theorem~\ref{thm:quotient}(d) gives $\lambda_2(f) = \lambda_2(h)$.
+
+Let $\mathcal{Q} = \{u(x)^2 : u \in \Ft[x],\, u(0) = 1\}$ denote the set of nonzero square polynomials over $\Ft$ with constant term $1$. A polynomial $g \in \Ft[x]$ with $g(0) = 1$ lies in $\mathcal{Q}$ if and only if $\Pi_1(g) = 0$.
+
+\begin{lemma}[Row-sum dichotomy for $p = 2$]\label{lem:rowsum}
+Let $h \in \Ft[x]$ satisfy $h(0) = 1$, $\deg(h) \ge 1$, and $\Pi_1(h) \neq 0$. Write $h(x) = s(x) t(x)^2$ uniquely with $s, t \in \Ft[x]$, $s(0) = t(0) = 1$, $s$ squarefree, and $\deg(s) \ge 1$. Then for every $g \in S_{2, \deg(h)}$, the row sum $\sigma(g) = \sum_{u \in S_{2, \deg(h)}} \widetilde{B}_2(h)_{g, u}$ satisfies $\sigma(g) \in \{3, 4\}$. More precisely,
+\[
+  \sigma(g) = 3 \iff g \in \mathcal{Q} \sqcup s\mathcal{Q},
+  \qquad
+  \sigma(g) = 4 \iff g \notin \mathcal{Q} \sqcup s\mathcal{Q}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $g \in S_{2, \deg(h)}$, the row sum $\sigma(g)$ counts how many of the four polynomials $\Pi_0(g), \Pi_1(g), \Pi_0(gh), \Pi_1(gh)$ are nonzero. Because $g(0) = h(0) = 1$, both $\Pi_0(g)$ and $\Pi_0(gh)$ have constant term $1$ and are therefore always nonzero. We have $\Pi_1(g) = 0 \iff g \in \mathcal{Q}$, and
+\begin{align*}
+  \Pi_1(gh) = 0
+  &\iff gh \text{ is a square in } \Ft[x] \\
+  &\iff gs \text{ is a square in } \Ft[x]
+   \iff g \in s\mathcal{Q},
+\end{align*}
+using unique factorization in $\Ft[x]$, the fact that $s$ is squarefree, and $g(0) = s(0) = 1$. The sets $\mathcal{Q}$ and $s\mathcal{Q}$ are disjoint because $\deg(s) \ge 1$ and $s$ is squarefree, so any irreducible factor of $s$ has odd multiplicity in every element of $s\mathcal{Q}$ and even multiplicity in every element of $\mathcal{Q}$. Thus at most one of $\Pi_1(g), \Pi_1(gh)$ vanishes, giving $\sigma(g) = 3$ for $g \in \mathcal{Q} \sqcup s\mathcal{Q}$ and $\sigma(g) = 4$ otherwise.
+\end{proof}
+
+\begin{lemma}[Hereditary Lemma]\label{lem:hered}
+Let $c \ge 1$ be an odd integer and set $s(x) = 1 + x^c \in \Ft[x]$. Let $H$ be a set of polynomials in $\Ft[x]$ with constant term $1$ such that for every $g \in H$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $g \in \mathcal{Q} \sqcup s\mathcal{Q}$, and
+  \item $\norm_2(\Pi_0(g)) \in H$.
+\end{enumerate}
+Then every $g \in H$ has the form $g(x) = (1 + x^c)^k$ for some $k \in \N$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $\deg(g)$. If $\deg(g) = 0$, then $g = 1 = (1 + x^c)^0$ since $g(0) = 1$. Now assume $\deg(g) \ge 1$.
+\begin{itemize}
+  \item \emph{Case 1: $g \in \mathcal{Q}$.} Write $g(x) = u(x)^2$ with $u(0) = 1$. Then $\Pi_0(g) = u$ (since $g(x) = u(x^2)$ over $\Ft$), so $u = \norm_2(\Pi_0(g)) \in H$ and $\deg(u) = \deg(g)/2 < \deg(g)$. By the induction hypothesis, $u(x) = (1 + x^c)^k$ for some $k \in \N$, and hence $g(x) = u(x)^2 = (1 + x^c)^{2k}$.
+  \item \emph{Case 2: $g \in s\mathcal{Q}$.} Write $g(x) = (1 + x^c) u(x)^2$ with $u(0) = 1$. Since $c$ is odd, write $c = 2m + 1$ with $m \in \N$. Over $\Ft$,
+  \[
+    g(x) = u(x^2) + x \cdot x^{2m} u(x^2) = u(x^2) + x \cdot \bigl(x^m u(x)\bigr)^2,
+  \]
+  so $\Pi_0(g) = u$ (and $\Pi_1(g) = x^m u$). Thus $u = \norm_2(\Pi_0(g)) \in H$ and $\deg(u) = (\deg(g) - c)/2 < \deg(g)$ since $c \ge 1$. By the induction hypothesis, $u(x) = (1 + x^c)^k$ for some $k \in \N$, whence $g(x) = (1 + x^c)(1 + x^c)^{2k} = (1 + x^c)^{2k+1}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Lower bound and exact classification of $\lambda_2(f) = 3$]\label{thm:min3}
+Let $f \in \Ft[x]$ be non-constant with $f(0) = 1$, and write $f(x) = h(x^{2^a})$ with $a \in \N$ and $h \in \Ft[x]$ non-square, $h(0) = 1$, $\deg(h) \ge 1$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $3 \le \lambda_2(f) \le 4$.
+  \item $\lambda_2(f) = 3$ if and only if $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$ (where $h = s t^2$ with $s$ squarefree and $s(0) = t(0) = 1$).
+  \item $\lambda_2(f) = 3$ if and only if there exist $k \in \N$ and an odd integer $c \ge 1$ such that $h(x) = (1 + x^c)^{2k+1}$, equivalently $f(x) = (1 + x^{2^a c})^{2k+1}$. Every such polynomial is similar to $1 + x$ in the sense of~\cite[Theorem~3.6]{Garbe2013}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\lambda_2(f) = \lambda_2(h)$, we work with the irreducible matrix $\widetilde{A} = \widetilde{B}_2(h)|_{X_1(h)}$ (Lemma~\ref{lem:irred}). Because $X_1(h)$ is closed under $\widetilde{B}_2(h)$, the row sum of every $g \in X_1(h)$ in $\widetilde{A}$ equals its row sum $\sigma(g)$ in $\widetilde{B}_2(h)$.
+
+For (a), Lemma~\ref{lem:rowsum} gives $3 \le (\widetilde{A} \mathbf{1})_g \le 4$ for every $g \in X_1(h)$. By the Collatz-Wielandt inequality for nonnegative matrices, $3 \le \min_g (\widetilde{A}\mathbf{1})_g \le \rho(\widetilde{A}) \le \max_g (\widetilde{A}\mathbf{1})_g \le 4$.
+
+For (b), if $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$, then $\widetilde{A}\mathbf{1} = 3\mathbf{1}$, so $\lambda_2(h) = \rho(\widetilde{A}) = 3$. Conversely, suppose $\rho(\widetilde{A}) = 3$. By Perron-Frobenius, there exists a strictly positive right eigenvector $w > 0$ with $\widetilde{A} w = 3w$. Let $M = \{g \in X_1(h) : w_g = \min_{u \in X_1(h)} w_u\}$ (nonempty). For any $g \in M$,
+\[
+  3 w_g = \sum_{u \in X_1(h)} \widetilde{A}_{g,u} w_u \ge \sigma(g) w_g \ge 3 w_g,
+\]
+using $\sigma(g) \ge 3$ and $w_u \ge w_g$. Since $w_g > 0$, we must have $\sigma(g) = 3$ and $w_u = w_g$ (i.e., $u \in M$) for every out-neighbor $u$ of $g$. By irreducibility of $\widetilde{A}$, $M = X_1(h)$, so $\sigma(g) = 3$ for all $g \in X_1(h)$. Lemma~\ref{lem:rowsum} yields $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$.
+
+For (c), we first prove the ``if'' direction directly. Suppose $h(x) = (1 + x^c)^{2k+1}$ with $k \in \N$ and $c = 2m + 1 \ge 1$ odd, so that $s(x) = 1 + x^c$ and $t(x) = (1 + x^c)^k$ (note $1 + x^c$ is squarefree over $\Ft$ since its derivative $x^{c-1}$ is coprime to $1 + x^c$). Consider the set $P_c = \{(1 + x^c)^j : j \in \N\}$. We have $1 = (1 + x^c)^0 \in P_c$ and $P_c \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$ (even powers lie in $\mathcal{Q}$, odd powers lie in $s\mathcal{Q}$). For any $w = (1 + x^c)^j \in P_c$: if $j = 2q$ is even, then $\Pi_0(w) = (1 + x^c)^q \in P_c$ and $\Pi_1(w) = 0$; if $j = 2q + 1$ is odd, then $w(x) = u(x^2) + x(x^m u(x))^2$ with $u = (1 + x^c)^q \in P_c$, so $\norm_2(\Pi_0(w)) = \norm_2(\Pi_1(w)) = u \in P_c$. Moreover, $P_c$ is closed under multiplication by $h = (1 + x^c)^{2k+1}$. Therefore $P_c \cap S_{2, \deg(h)}$ is closed under all transitions of $\widetilde{B}_2(h)$ and contains $1$, which implies $X_1(h) \subseteq P_c \cap S_{2, \deg(h)} \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$. Part~(b) immediately yields $\lambda_2(f) = \lambda_2(h) = 3$. Furthermore, $f(x) = (1 + x^{2^a c})^{2k+1}$ is obtained from $1 + x$ by substituting $x \mapsto x^{2^a c}$ and raising to the $(2k+1)$-th power, so it is similar to $1 + x$ in the sense of~\cite[Theorem~3.6]{Garbe2013}.
+
+Conversely, suppose $\lambda_2(h) = 3$, so by (b) we have $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$. We establish the \emph{square-descent property}: every element $g \in X_1(h)$ with $\deg(g) \ge 1$ reaches an element of $X_1(h) \cap s\mathcal{Q}$ of degree at most $\deg(g)$ via repeated application of $\Pi_0$. We prove this by strong induction on $\deg(g)$. Since $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$, either $g \in s\mathcal{Q}$ (in which case we are done immediately) or $g \in \mathcal{Q}$. In the latter case, $\deg(g) \ge 2$ is even, and $g_0 = \norm_2(\Pi_0(g)) = \Pi_0(g) \in X_1(h)$ satisfies $1 \le \deg(g_0) = \deg(g)/2 < \deg(g)$, so the induction hypothesis applies to $g_0$.
+
+Since $1 \in X_1(h)$, taking $b = 1$ yields $u_0 = \norm_2(\Pi_0(h)) \in X_1(h)$ and $u_1 = \norm_2(\Pi_1(h)) \in X_1(h)$ (note $\Pi_1(h) \neq 0$ because $h$ is non-square). If $\deg(u_0) = \deg(u_1) = 0$, then $u_0 = u_1 = 1$, so $\Pi_0(h) = 1$ (as $h(0) = 1$) and $\Pi_1(h) = x^m$ for some $m \in \N$, giving $h(x) = 1 + x^{2m+1} = (1 + x^c)^1$ with $c = 2m + 1$ odd.
+
+Otherwise, at least one of $u_0, u_1$ has positive degree. By the square-descent property, $X_1(h) \cap s\mathcal{Q}$ is nonempty. Choose $v^* \in X_1(h) \cap s\mathcal{Q}$ of minimal degree. Since $v^* \notin \mathcal{Q}$, we have $\Pi_1(v^*) \neq 0$, and taking $b = 0$ yields $w_0 = \norm_2(\Pi_0(v^*)) \in X_1(h)$ and $w_1 = \norm_2(\Pi_1(v^*)) \in X_1(h)$, each of degree at most $\lfloor \deg(v^*)/2 \rfloor < \deg(v^*)$. Neither $w_0$ nor $w_1$ can have positive degree, since applying the square-descent property would yield an element of $X_1(h) \cap s\mathcal{Q}$ of degree strictly smaller than $\deg(v^*)$, contradicting minimality. Hence $w_0 = w_1 = 1$, so $\Pi_0(v^*) = 1$ and $\Pi_1(v^*) = x^m$ for some $m \in \N$, which gives $v^*(x) = 1 + x^c$ with $c = 2m + 1 \ge 1$ odd.
+
+As noted above, $1 + x^c$ is squarefree over $\Ft$ for odd $c$. Writing $v^* = s r^2$ (since $v^* \in s\mathcal{Q}$) forces $r = 1$ and hence $s(x) = 1 + x^c$. Finally, since $h(x) = (1 + x^c) t(x)^2 = t(x^2) + x (x^m t(x))^2$, we have $\Pi_0(h) = t$. As $t(0) = 1$, it follows that $t = \norm_2(\Pi_0(h)) \in X_1(h)$. Because $X_1(h)$ is closed under $\norm_2 \circ \Pi_0$ and $X_1(h) \subseteq \mathcal{Q} \sqcup s\mathcal{Q}$, Lemma~\ref{lem:hered} applies with $H = X_1(h)$ and yields $t(x) = (1 + x^c)^k$ for some $k \in \N$. Therefore $h(x) = (1 + x^c)(1 + x^c)^{2k} = (1 + x^c)^{2k+1}$, and $f(x) = h(x^{2^a}) = (1 + x^{2^a c})^{2k+1}$.
+\end{proof}
+
+\begin{corollary}[Universal prime-$p$ bounds and $f = 1 + x$]\label{cor:pbounds}
+Let $p$ be a prime and let $f \in \Fp[x]$ have degree $d \ge 1$ with $f(0) \neq 0$. Then $\lambda_p(f) \le p^2$. Moreover, for $f(x) = 1 + x$, we have $X_1(1 + x) = \{1\}$, $\widetilde{B}_p(1 + x) = [p(p+1)/2]$, and
+\[
+  \lambda_p(1 + x) = \frac{p(p+1)}{2}, \qquad \deg_{\Q}(\lambda_p(1+x)) = 1.
+\]
+\end{corollary}
+
+\begin{proof}
+Every row of $\widetilde{B}_p(f)$ sums to at most $p^2$ (the number of pairs $(b, r) \in \{0, \dots, p-1\}^2$), so $\lambda_p(f) = \rho(\widetilde{A}) \le p^2$. For $f(x) = 1 + x$, $S_{p,1} = \{1\}$, so $X_1(1 + x) = \{1\}$ and the single entry of $\widetilde{B}_p(1+x)$ counts nonzero decimation parts $\Pi_r((1+x)^b)$ for $0 \le b, r < p$. Because $\deg((1+x)^b) = b < p$, each $\Pi_r((1+x)^b)$ is the constant polynomial $\binom{b}{r} \bmod p$. For $0 \le r \le b < p$, we have $p \nmid b!$, hence $p \nmid \binom{b}{r}$, while for $r > b$ we have $\binom{b}{r} = 0$. Summing gives $\sum_{b=0}^{p-1} (b + 1) = p(p+1)/2$.
+\end{proof}
+
+\section{Explicit Matrices, Sharpness Witnesses, and Examples}\label{sec:examples}
+
+Theorem~\ref{thm:degree} is sharp for $p = 2$ at $d = 1, 2, 3$, where $\deg_{\Q}(\lambda_2(f))$ attains $2^{d-1} = 1, 2, 4$:
+\begin{itemize}
+  \item For $d = 1$, $f(x) = 1 + x$: $S_{2,1} = \{1\}$, $\widetilde{B}_2(f) = [3]$, $\lambda_2(f) = 3$, minimal polynomial $t - 3$ (degree $1 = 2^0$).
+  \item For $d = 2$, $f(x) = 1 + x + x^2$: $S_{2,2} = \{1, 1 + x\}$,
+  \[
+    \widetilde{B}_2(1+x+x^2) = \begin{pmatrix} 2 & 1 \\ 4 & 0 \end{pmatrix},
+  \]
+  with $\widetilde{v} = (1, 2)^T$, producing $r_{f,2}(2^k) = 1, 4, 12, 40, 128, 416$ for $k = 0, \dots, 5$. Its characteristic polynomial is $t^2 - 2t - 4$, irreducible over $\Q$, giving $\lambda_2(f) = 1 + \sqrt{5}$ (degree $2 = 2^1$).
+  \item For $d = 3$, $f(x) = 1 + x + x^3$: $X_1(f) = S_{2,3}$ has size $4 = 2^{3-1}$, and in the BFS ordering starting from $1$ the reduced matrix is
+  \[
+    \widetilde{B}_2(1+x+x^3) = \begin{pmatrix}
+      2 & 1 & 0 & 0 \\
+      3 & 0 & 1 & 0 \\
+      2 & 1 & 0 & 1 \\
+      0 & 2 & 0 & 1
+    \end{pmatrix}.
+  \]
+  Its row sums are $(3, 4, 4, 3)$, and its characteristic polynomial is
+  \[
+    q(t) = t^4 - 3t^3 - 2t^2 + 2t + 4.
+  \]
+  Reducing modulo $3$ yields $\bar{q}(t) = t^4 + t^2 + 2t + 1 \in \mathbb{F}_3[t]$, which has no roots in $\mathbb{F}_3$ and no factorization into two monic quadratics over $\mathbb{F}_3$ (all $3^4 = 81$ pairs are ruled out and verified in \texttt{WillsonBounds.lean}). By Gauss's lemma, $q(t)$ is irreducible over $\Q$, so $\deg_{\Q}(\lambda_2(1+x+x^3)) = 4 = 2^{3-1}$.
+\end{itemize}
+
+For $p = 3$ and $f(x) = 1 + x + x^2$, the full matrix has size $3^2 - 1 = 8$, while the reduced matrix $\widetilde{B}_3(f)$ has size $3^{2-1} = 3$. In the ordered basis $(1, 1 + x, 1 + 2x)$ of $S_{3,2}$,
+\[
+  \widetilde{B}_3(1+x+x^2) = \begin{pmatrix} 4 & 0 & 2 \\ 4 & 1 & 2 \\ 2 & 0 & 4 \end{pmatrix},
+\]
+with $\widetilde{v} = (1, 2, 2)^T$, reproducing $r_{f,3}(3^k) = 1, 8, 52, 320$ for $k = 0, 1, 2, 3$ and characteristic polynomial $t^3 - 9t^2 + 20t - 12 = (t-6)(t-2)(t-1)$ (consistent with $1 + x + x^2 = (1 - x)^2$ in $\mathbb{F}_3[x]$, so $\lambda_3(f) = 6$). The accessible block from $1$ is $X_1(f) = \{1, 1 + 2x\}$ of size $2$, with restricted matrix $\widetilde{A} = \bigl(\begin{smallmatrix} 4 & 2 \\ 2 & 4 \end{smallmatrix}\bigr)$, since $1 + x$ is not reachable from $1$.
+
+Table~\ref{tab:showcase} lists reduced dimensions, minimal-polynomial degrees, and Perron roots for representative polynomials over $\Ft$ and $\mathbb{F}_3$. Entries for $p = 2, d \le 3$ and $p = 3, d \le 2$ are proved analytically above; entries for $p = 2, d \ge 4$ and $p = 3, d = 3$ are computed by exact \texttt{sympy} factorization in \texttt{verify\_zero\_float.py} (not proved by hand). All decimal Perron roots are $10$-decimal-place values from the $60$-dps \texttt{mpmath} cross-check in \texttt{hp\_check.py} (maximal polynomial residual $2.92233 \times 10^{-57}$).
+
+\begin{table}[ht]
+\centering
+\caption{Reduced dimensions, minimal-polynomial degrees, and Perron roots for representative polynomials over $\Ft$ and $\mathbb{F}_3$. Column ``Bound'' is $p^{d-1}$; column ``Full'' is $p^d - 1$. Rows with $p=2, d \le 3$ and $p=3, d \le 2$ are proved analytically in Section~\ref{sec:examples}; remaining rows are computed by exact \texttt{sympy} factorization in \texttt{verify\_zero\_float.py}. Decimal roots are $10$-decimal-place values from $60$-dps \texttt{mpmath} cross-checks (\texttt{hp\_check.py}).}
+\label{tab:showcase}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$f(x)$ & $p$ & $d$ & Full & $|X_1(f)|$ & Bound & $\deg_{\Q}(\lambda_p)$ / $\lambda_p(f)$ \\
+\midrule
+$1+x$ & $2$ & $1$ & $1$ & $1$ & $1$ & $1$ / $3.0000000000$ \\
+$1+x+x^2$ & $2$ & $2$ & $3$ & $2$ & $2$ & $2$ / $3.2360679775$ \\
+$1+x+x^3$ & $2$ & $3$ & $7$ & $4$ & $4$ & $4$ / $3.3114220850$ \\
+$1+x+x^4$ & $2$ & $4$ & $15$ & $8$ & $8$ & $5$ / $3.3315915898$ \\
+$1+x+x^2+x^4$ & $2$ & $4$ & $15$ & $7$ & $8$ & $7$ / $3.3787961396$ \\
+$1+x+x^3+x^4$ & $2$ & $4$ & $15$ & $4$ & $8$ & $4$ / $3.4766156528$ \\
+$1+x+x^2+x^3+x^4$ & $2$ & $4$ & $15$ & $4$ & $8$ & $4$ / $3.4572905453$ \\
+$1+x+x^5$ & $2$ & $5$ & $31$ & $14$ & $16$ & $10$ / $3.3517396931$ \\
+$1+x^3+x^6$ & $2$ & $6$ & $63$ & $2$ & $32$ & $2$ / $3.2360679775$ \\
+$(1+x+x^2)^3$ & $2$ & $6$ & $63$ & $6$ & $32$ & $2$ / $3.2360679775$ \\
+\midrule
+$1+x$ & $3$ & $1$ & $2$ & $1$ & $1$ & $1$ / $6.0000000000$ \\
+$1+x+x^2$ & $3$ & $2$ & $8$ & $2$ & $3$ & $1$ / $6.0000000000$ \\
+$1+x+x^3$ & $3$ & $3$ & $26$ & $8$ & $9$ & $7$ / $7.0502505418$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Remaining open problems.}
+The second part of Garbe's Conjecture~3.7 (whether $\lambda_2(f) > 3$ implies $\lambda_2(f) \ge 1 + \sqrt{5}$ with equality exclusively for polynomials similar to $1 + x + x^2$ across all degrees $d$), Garbe's Question~3.8 (whether $\lambda_2(f) = \lambda_2(g)$ implies similarity), and Garbe's Conjecture~3.10 ($\lim_{k\to\infty} \Lambda_k = 4$, together with $\lim_{k\to\infty} \Lambda_{k,p} = p^2$ for $p > 2$ in Remark~3.11) remain unresolved by this paper.
+
+\appendix
+
+\section{Computational and Formal Verification}\label{app:verify}
+
+All main theorems (Theorems~\ref{thm:quotient}, \ref{thm:degree}, \ref{thm:min3}, and Corollary~\ref{cor:pbounds}) are proved purely analytically for every prime $p$ and every degree $d \ge 1$. The companion MIT-licensed repository (scripts, certificates, tests, Lean project, and CI workflow) is hosted at \url{https://github.com/lluiseriksson/willson-matrix-spectral-bounds}. Finite computational checks and formalizations serve as independent audits and are separated strictly by layer:
+
+\subsection{Exact Zero-Float Verification and Numerical Cross-Checks}
+\begin{itemize}
+  \item \texttt{verify\_zero\_float.py} (AST zero-float counts $(0,0,0)$: no float literals, no \texttt{float} calls, no \texttt{math}/\texttt{numpy}/\texttt{scipy}/\texttt{mpmath} imports; all arithmetic uses Python arbitrary-precision integers, floor division, modulo, and \texttt{sympy.Rational(1, 2)}) verifies:
+    \begin{enumerate}[label=(\arabic*)]
+      \item $164$ exact shift-scale multiset commutation checks (Lemma~\ref{lem:comm}) over all $h \in X_{p,d-1}$, $c \in \Fp^*$, and $b \in \{0, \dots, p-1\}$ for: $p = 2, d \in \{2, 3, 4, 5\}$ with $f \in \{1 + x + x^d,\, 1 + x + \dots + x^d\}$ (contributing $4 + 12 + 28 + 60 = 104$ checks), and $p = 3, d \in \{2, 3\}$ with $f = 1 + x + x^d$ (contributing $12 + 48 = 60$ checks);
+      \item $170$ exact $r_{f,p}(p^k)$ identities: $p = 2$ (all $28$ non-square $f$ with $f(0) = 1$, $1 \le d \le 5$, $0 \le k \le 4$: $140$ checks), $p = 3$ ($f \in \{1+x,\, 1+x^2,\, 1+x+x^2,\, 1+2x+x^2,\, 1+x+x^3,\, 1+x+2x^3\}$, $0 \le k \le 3$: $24$ checks), and $p = 5$ ($f \in \{1+x,\, 1+x+x^2\}$, $0 \le k \le 2$: $6$ checks);
+      \item exact row-sum dichotomy ($\{3,4\}$), strong connectivity, $|X_1(f)| \le 2^{d-1}$, and the row-sum-$3$ equivalence of Theorem~\ref{thm:min3}(b)-(c) across all $240$ non-square polynomials $f \in \Ft[x]$ with $f(0) = 1$ and $1 \le d \le 8$ (counts by degree $1, 1, 4, 6, 16, 28, 64, 120$, identifying exactly $7$ odd-power polynomials $(1+x^c)^{2k+1}$);
+      \item the Hereditary Lemma (Lemma~\ref{lem:hered}) exhaustively for $c \in \{1, 3\}$ and all polynomials $g \in \Ft[x]$ with $g(0) = 1$ and $\deg(g) \le 11$;
+      \item exact characteristic-polynomial factorizations via \texttt{sympy} for all $6$ non-square degree-$4$ polynomials over $\Ft$ (maximum minimal-polynomial degree $7 \le 8$), the $10$ representative $\Ft$ polynomials, and the $3$ representative $\mathbb{F}_3$ polynomials in Table~\ref{tab:showcase}.
+    \end{enumerate}
+    Output is recorded in \texttt{cert.json}.
+  \item \texttt{hp\_check.py} performs a $60$-digit \texttt{mpmath} numerical cross-check of the Perron roots of all $13$ rows in Table~\ref{tab:showcase} (maximal polynomial residual $2.92233 \times 10^{-57}$, maximal agreement error against $180$-step matrix power iteration $1.68165 \times 10^{-34}$). This is strictly a high-precision numerical cross-check and does not prove exactness.
+  \item \texttt{tests/test\_willson.py} runs $8$ independent checks under \texttt{pytest -W error} (all passing).
+  \item \texttt{check\_tex\_parity.py} parses the $13$ numerical data rows of Table~\ref{tab:showcase} against \texttt{cert.json} and \texttt{hp\_cert.json}, checks the absence of forbidden dashes and multiple document-class declarations, and separately verifies that the $34$ verbatim declaration names in Table~\ref{tab:lean} match the \texttt{\#print axioms} lines of \texttt{lean/WillsonBounds.lean}.
+\end{itemize}
+
+\subsection{Pure-\texorpdfstring{\texttt{Init}}{Init} Lean 4.36.0 Formalization}
+The file \texttt{lean/WillsonBounds.lean} (compiled under \texttt{leanprover/lean4:v4.36.0} with \texttt{warningAsError = true}, zero Mathlib imports, zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and verified with \texttt{leanchecker --fresh WillsonBounds}) formalizes $34$ supporting algebraic, bitmask, and witness declarations (it does \emph{not} formalize the full Perron-Frobenius or spectral theorems, Theorems~\ref{thm:quotient}, \ref{thm:degree}, or~\ref{thm:min3}). Every declaration's axioms are contained in $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$:
+\begin{table}[ht]
+\centering
+\caption{Exact inventory of the $34$ Lean~4.36.0 declarations in \texttt{WillsonBounds.lean} (\texttt{namespace WillsonBounds}).}
+\label{tab:lean}
+\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+Category (count) & Verbatim declaration names \\
+\midrule
+Universal degree, index, dimension, and row-sum bounds ($9$) &
+\texttt{decimation\_degree\_bound}, \texttt{shift\_last\_residue\_bound}, \texttt{shift\_index\_split}, \texttt{nat\_pow\_ge\_one}, \texttt{quotient\_dim\_le\_full}, \texttt{quotient\_dim\_lt\_full\_of\_d\_ge\_2}, \texttt{row\_sum\_bounds\_p2}, \texttt{row\_sum\_bound\_p}, \texttt{sum\_1px\_p\_formula} \\
+\addlinespace
+$\Ft[x]$ bitmask decimation, shift commutation, and descent ($15$) &
+\texttt{evenPart\_zero}, \texttt{oddPart\_zero}, \texttt{normX\_zero}, \texttt{evenPart\_eq}, \texttt{oddPart\_eq}, \texttt{evenPart\_div2}, \texttt{evenPart\_shift}, \texttt{oddPart\_shift}, \texttt{normX\_shift}, \texttt{normX\_evenPart\_shift}, \texttt{normX\_oddPart\_shift}, \texttt{normX\_le}, \texttt{evenPart\_le}, \texttt{evenPart\_lt\_of\_ge\_two}, \texttt{normX\_evenPart\_lt\_of\_ge\_two} \\
+\addlinespace
+Exact witness certificates: $1+x$, $1+x+x^2$, $1+x+x^3$, mod-$3$ irreducibility, and $p=3$ ($10$) &
+\texttt{r1px\_eq\_pow}, \texttt{mat2\_charpoly}, \texttt{mat2\_r\_values}, \texttt{mat4\_row\_sums\_in\_3\_4}, \texttt{mat4\_cayley\_hamilton}, \texttt{qMod3\_no\_roots}, \texttt{qMod3\_no\_quad\_factor}, \texttt{mat3p3\_r\_values}, \texttt{mat3p3\_eig\_6}, \texttt{mat3p3\_charpoly} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Garbe2013}
+K.~Garbe, \emph{Patterns in the coefficients of powers of polynomials over a finite field}, arXiv:1304.4635v1 [math.CO], 2013.
+
+\bibitem{Willson1984}
+S.~J.~Willson, \emph{Growth rates and fractional dimensions in cellular automata}, Physica D \textbf{10} (1984), 69-74.
+
+\bibitem{AmdeberhanStanley2008}
+T.~Amdeberhan and R.~P.~Stanley, \emph{Polynomial coefficient enumeration}, arXiv:0811.3652 [math.CO], 2008 (cited in~\cite{Garbe2013}).
+\end{thebibliography}
+
+\end{document}

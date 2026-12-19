@@ -1,0 +1,837 @@
+{
+  "ast_zero_float": [
+    0,
+    0,
+    0
+  ],
+  "cert_sha256": "1ddb96233423ff8bfea8fa2278a83acef95b5066d1ebb696939e9ac5c0d138fc",
+  "commutation_checks": 164,
+  "d4_all_non_square": {
+    "bound": 8,
+    "count": 6,
+    "max_minpoly_deg": 7
+  },
+  "hereditary_lemma_counts_d_le_11": {
+    "1": 12,
+    "3": 4
+  },
+  "p3_eigenvalue_info": [
+    {
+      "bound": 1,
+      "dim": 1,
+      "f": [
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          1
+        ]
+      ],
+      "minpoly_deg": 1,
+      "minpoly_str": "t - 6",
+      "root_interval_num": [
+        "6",
+        "1",
+        "6",
+        "1"
+      ]
+    },
+    {
+      "bound": 3,
+      "dim": 2,
+      "f": [
+        1,
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "minpoly_deg": 1,
+      "minpoly_str": "t - 6",
+      "root_interval_num": [
+        "6",
+        "1",
+        "6",
+        "1"
+      ]
+    },
+    {
+      "bound": 9,
+      "dim": 8,
+      "f": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          1
+        ],
+        [
+          7,
+          1
+        ]
+      ],
+      "minpoly_deg": 7,
+      "minpoly_str": "t**7 - 8*t**6 - 2*t**5 + 63*t**4 + 8*t**3 - 141*t**2 - 9*t + 90",
+      "root_interval_num": [
+        "7",
+        "1",
+        "8",
+        "1"
+      ]
+    }
+  ],
+  "p3_r_verification": [
+    {
+      "acc_dim": 1,
+      "bound": 1,
+      "f": [
+        1,
+        1
+      ],
+      "r_vals": [
+        1,
+        6,
+        36,
+        216
+      ]
+    },
+    {
+      "acc_dim": 1,
+      "bound": 3,
+      "f": [
+        1,
+        0,
+        1
+      ],
+      "r_vals": [
+        1,
+        6,
+        36,
+        216
+      ]
+    },
+    {
+      "acc_dim": 2,
+      "bound": 3,
+      "f": [
+        1,
+        1,
+        1
+      ],
+      "r_vals": [
+        1,
+        8,
+        52,
+        320
+      ]
+    },
+    {
+      "acc_dim": 2,
+      "bound": 3,
+      "f": [
+        1,
+        2,
+        1
+      ],
+      "r_vals": [
+        1,
+        8,
+        52,
+        320
+      ]
+    },
+    {
+      "acc_dim": 8,
+      "bound": 9,
+      "f": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "r_vals": [
+        1,
+        10,
+        66,
+        474
+      ]
+    },
+    {
+      "acc_dim": 9,
+      "bound": 9,
+      "f": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "r_vals": [
+        1,
+        10,
+        69,
+        489
+      ]
+    }
+  ],
+  "p5_r_verification": [
+    {
+      "acc_dim": 1,
+      "bound": 1,
+      "f": [
+        1,
+        1
+      ],
+      "r_vals": [
+        1,
+        15,
+        225
+      ]
+    },
+    {
+      "acc_dim": 5,
+      "bound": 5,
+      "f": [
+        1,
+        1,
+        1
+      ],
+      "r_vals": [
+        1,
+        23,
+        445
+      ]
+    }
+  ],
+  "r_fp_checks": 170,
+  "s3_census_d_1_to_8": {
+    "power_of_1pxc": 7,
+    "total_non_square": 240
+  },
+  "sharpness_1pxpx3_charpoly": "t**4 - 3*t**3 - 2*t**2 + 2*t + 4",
+  "showcase_f2": [
+    {
+      "acc_dim": 1,
+      "bound_2d_minus_1": 1,
+      "deg_f": 1,
+      "dim": 1,
+      "f": [
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          1
+        ]
+      ],
+      "full_dim": 1,
+      "minpoly_deg": 1,
+      "minpoly_str": "t - 3",
+      "name": "1+x",
+      "reduced_matrix": [
+        [
+          3
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "3",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 2,
+      "bound_2d_minus_1": 2,
+      "deg_f": 2,
+      "dim": 2,
+      "f": [
+        1,
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          2,
+          1
+        ]
+      ],
+      "full_dim": 3,
+      "minpoly_deg": 2,
+      "minpoly_str": "t**2 - 2*t - 4",
+      "name": "1+x+x^2",
+      "reduced_matrix": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 4,
+      "bound_2d_minus_1": 4,
+      "deg_f": 3,
+      "dim": 4,
+      "f": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          4,
+          1
+        ]
+      ],
+      "full_dim": 7,
+      "minpoly_deg": 4,
+      "minpoly_str": "t**4 - 3*t**3 - 2*t**2 + 2*t + 4",
+      "name": "1+x+x^3",
+      "reduced_matrix": [
+        [
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          0,
+          1
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 8,
+      "bound_2d_minus_1": 8,
+      "deg_f": 4,
+      "dim": 8,
+      "f": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "full_dim": 15,
+      "minpoly_deg": 5,
+      "minpoly_str": "t**5 - 3*t**4 - 2*t**2 - 8*t + 8",
+      "name": "1+x+x^4",
+      "reduced_matrix": [
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 7,
+      "bound_2d_minus_1": 8,
+      "deg_f": 4,
+      "dim": 7,
+      "f": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          7,
+          1
+        ]
+      ],
+      "full_dim": 15,
+      "minpoly_deg": 7,
+      "minpoly_str": "t**7 - 4*t**6 + t**5 + t**4 + 8*t**3 + 3*t**2 + 2*t + 4",
+      "name": "1+x+x^2+x^4",
+      "reduced_matrix": [
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "acc_dim": 4,
+      "bound_2d_minus_1": 8,
+      "deg_f": 4,
+      "dim": 4,
+      "f": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          4,
+          1
+        ]
+      ],
+      "full_dim": 15,
+      "minpoly_deg": 4,
+      "minpoly_str": "t**4 - 4*t**3 + t**2 + 4*t - 4",
+      "name": "1+x+x^3+x^4",
+      "reduced_matrix": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          2,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 4,
+      "bound_2d_minus_1": 8,
+      "deg_f": 4,
+      "dim": 4,
+      "f": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          4,
+          1
+        ]
+      ],
+      "full_dim": 15,
+      "minpoly_deg": 4,
+      "minpoly_str": "t**4 - t**3 - 6*t**2 - 4*t - 16",
+      "name": "1+x+x^2+x^3+x^4",
+      "reduced_matrix": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          1
+        ],
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 14,
+      "bound_2d_minus_1": 16,
+      "deg_f": 5,
+      "dim": 14,
+      "f": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          10,
+          1
+        ]
+      ],
+      "full_dim": 31,
+      "minpoly_deg": 10,
+      "minpoly_str": "t**10 - 4*t**9 + 2*t**8 - 2*t**7 + 3*t**6 + 17*t**5 + 4*t**4 + 17*t**3 - 22*t**2 - 22*t - 12",
+      "name": "1+x+x^5",
+      "reduced_matrix": null,
+      "root_interval_num": [
+        "3",
+        "1",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "acc_dim": 2,
+      "bound_2d_minus_1": 32,
+      "deg_f": 6,
+      "dim": 2,
+      "f": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "factor_degrees": [
+        [
+          2,
+          1
+        ]
+      ],
+      "full_dim": 63,
+      "minpoly_deg": 2,
+      "minpoly_str": "t**2 - 2*t - 4",
+      "name": "1+x^3+x^6",
+      "reduced_matrix": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "acc_dim": 6,
+      "bound_2d_minus_1": 32,
+      "deg_f": 6,
+      "dim": 6,
+      "f": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "factor_degrees": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "full_dim": 63,
+      "minpoly_deg": 2,
+      "minpoly_str": "t**2 - 2*t - 4",
+      "name": "(1+x+x^2)^3",
+      "reduced_matrix": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          2,
+          0,
+          0
+        ]
+      ],
+      "root_interval_num": [
+        "3",
+        "1",
+        "4",
+        "1"
+      ]
+    }
+  ]
+}
